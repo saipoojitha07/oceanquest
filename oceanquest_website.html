@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OceanQuest 🌊 — Ocean Literacy Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ═══════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════ */
+:root {
+  --ink:     #03045E;
+  --deep:    #023E8A;
+  --ocean:   #0077B6;
+  --wave:    #00B4D8;
+  --foam:    #90E0EF;
+  --mist:    #CAF0F8;
+  --teal:    #2EC4B6;
+  --coral:   #FF6B6B;
+  --gold:    #FFB703;
+  --success: #06D6A0;
+  --danger:  #EF233C;
+  --glass:   rgba(2,62,138,0.38);
+  --glass2:  rgba(0,119,182,0.22);
+  --border:  rgba(144,224,239,0.18);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:#03045E;
+  color:var(--mist);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══════════════════════════════════════════
+   CANVAS BACKGROUND
+═══════════════════════════════════════════ */
+#bg-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+#app{position:relative;z-index:1;min-height:100vh}
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 32px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(3,4,94,0.75);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1.35rem;
+  color:var(--foam);cursor:pointer;display:flex;align-items:center;gap:8px;
+  letter-spacing:-0.5px;
+}
+.nav-logo span{color:var(--wave)}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-btn{
+  background:none;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;
+  color:var(--foam);padding:7px 12px;border-radius:8px;
+  transition:background .2s,color .2s;
+}
+.nav-btn:hover{background:rgba(144,224,239,.1);color:#fff}
+.nav-btn.active{color:var(--wave)}
+.nav-pill{
+  background:linear-gradient(135deg,var(--ocean),var(--wave));
+  border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;
+  color:#fff;padding:7px 18px;border-radius:20px;
+  transition:opacity .2s,transform .2s;
+}
+.nav-pill:hover{opacity:.88;transform:translateY(-1px)}
+.nav-user{
+  display:flex;align-items:center;gap:10px;
+  font-size:.85rem;color:var(--foam);
+}
+.nav-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--ocean),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;font-weight:700;color:#fff;
+}
+
+/* ═══════════════════════════════════════════
+   GLASS CARD
+═══════════════════════════════════════════ */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:18px;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(144,224,239,.35),transparent);
+}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════ */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'DM Sans',sans-serif;font-weight:600;
+  border:none;cursor:pointer;border-radius:30px;
+  transition:all .25s;font-size:.9rem;
+}
+.btn-ocean{
+  background:linear-gradient(135deg,var(--ocean),var(--wave));
+  color:#fff;padding:11px 26px;
+}
+.btn-ocean:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,119,182,.5)}
+.btn-ghost{
+  background:rgba(144,224,239,.08);
+  border:1px solid var(--border);
+  color:var(--foam);padding:11px 22px;
+}
+.btn-ghost:hover{background:rgba(144,224,239,.16);transform:translateY(-1px)}
+.btn-sm{padding:7px 16px;font-size:.8rem}
+.btn-danger{background:rgba(239,35,60,.15);border:1px solid rgba(239,35,60,.3);color:#ff6b8a;padding:7px 16px;font-size:.8rem}
+
+/* ═══════════════════════════════════════════
+   FORM INPUTS
+═══════════════════════════════════════════ */
+.field{
+  width:100%;
+  background:rgba(2,62,138,.5);
+  border:1.5px solid var(--border);
+  border-radius:12px;padding:13px 16px;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;
+  color:var(--mist);transition:border-color .25s;
+  outline:none;
+}
+.field:focus{border-color:var(--wave)}
+.field::placeholder{color:rgba(202,240,248,.35)}
+
+/* ═══════════════════════════════════════════
+   PROGRESS / TIMER
+═══════════════════════════════════════════ */
+.bar-track{background:rgba(144,224,239,.1);border-radius:99px;overflow:hidden}
+.bar-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--ocean),var(--wave));
+  transition:width .5s ease;
+}
+.timer-track{background:rgba(239,35,60,.1);border-radius:99px;overflow:hidden}
+.timer-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--teal),var(--gold),var(--coral));
+  transition:width 1s linear;
+}
+
+/* ═══════════════════════════════════════════
+   QUIZ OPTIONS
+═══════════════════════════════════════════ */
+.q-opt{
+  width:100%;text-align:left;
+  background:rgba(2,62,138,.4);
+  border:1.5px solid var(--border);
+  border-radius:14px;padding:14px 18px;
+  cursor:pointer;transition:all .22s;
+  font-family:'DM Sans',sans-serif;font-size:.95rem;color:var(--mist);
+  display:flex;align-items:center;gap:12px;
+}
+.q-opt:hover:not(:disabled){
+  border-color:var(--wave);
+  background:rgba(0,180,216,.15);
+  transform:translateX(5px);
+}
+.q-opt.correct{background:rgba(6,214,160,.18);border-color:var(--success);color:#fff}
+.q-opt.wrong{background:rgba(239,35,60,.18);border-color:var(--danger);color:#fff}
+.q-opt:disabled{cursor:not-allowed}
+.opt-key{
+  min-width:30px;height:30px;border-radius:8px;
+  background:rgba(144,224,239,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.8rem;color:var(--wave);
+}
+
+/* ═══════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════ */
+.badge-card{
+  background:rgba(2,62,138,.35);
+  border:1.5px solid var(--border);
+  border-radius:16px;padding:22px;
+  text-align:center;transition:all .3s;
+}
+.badge-card.earned{
+  border-color:var(--gold);
+  background:rgba(255,183,3,.08);
+  animation:goldGlow 2.5s ease-in-out infinite alternate;
+}
+.badge-card.locked{opacity:.4;filter:grayscale(.5)}
+@keyframes goldGlow{
+  from{box-shadow:0 0 10px rgba(255,183,3,.15)}
+  to{box-shadow:0 0 30px rgba(255,183,3,.45)}
+}
+
+/* ═══════════════════════════════════════════
+   SPECIES CARDS
+═══════════════════════════════════════════ */
+.species-card{
+  background:rgba(2,62,138,.4);
+  border:1.5px solid var(--border);
+  border-radius:16px;padding:20px;
+  cursor:pointer;transition:all .28s;
+}
+.species-card:hover{
+  transform:translateY(-5px);
+  border-color:var(--wave);
+  box-shadow:0 14px 36px rgba(0,180,216,.2);
+}
+
+/* ═══════════════════════════════════════════
+   STAT TILES
+═══════════════════════════════════════════ */
+.stat-tile{
+  background:rgba(2,62,138,.35);
+  border:1px solid var(--border);
+  border-radius:14px;padding:18px;
+  text-align:center;
+}
+.stat-tile .val{
+  font-family:'Syne',sans-serif;font-size:1.6rem;
+  font-weight:800;color:#fff;
+}
+.stat-tile .lbl{font-size:.75rem;color:var(--foam);margin-top:2px}
+
+/* ═══════════════════════════════════════════
+   LEADERBOARD TABLE
+═══════════════════════════════════════════ */
+.lb-row{
+  display:grid;
+  grid-template-columns:50px 1fr 80px 90px 70px 60px;
+  align-items:center;padding:12px 16px;
+  border-bottom:1px solid rgba(144,224,239,.07);
+  transition:background .2s;
+}
+.lb-row:hover{background:rgba(0,180,216,.06)}
+.lb-row.me{background:rgba(0,180,216,.12)}
+.lb-head{font-size:.75rem;color:var(--foam);font-weight:500}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+#toast-wrap{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  display:flex;flex-direction:column;gap:8px;align-items:flex-end;
+}
+.toast{
+  background:rgba(2,62,138,.95);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:12px;padding:12px 18px;
+  font-size:.88rem;color:var(--mist);
+  animation:toastIn .3s ease;min-width:200px;
+}
+.toast.ok{border-color:var(--success)}
+.toast.err{border-color:var(--danger)}
+@keyframes toastIn{
+  from{transform:translateX(40px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+
+/* ═══════════════════════════════════════════
+   BADGE POPUP
+═══════════════════════════════════════════ */
+#badge-popup{
+  position:fixed;inset:0;z-index:200;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(3,4,94,.6);backdrop-filter:blur(6px);
+}
+.badge-popup-box{
+  background:rgba(2,62,138,.92);
+  border:1.5px solid var(--gold);
+  border-radius:22px;padding:40px;
+  text-align:center;max-width:340px;width:90%;
+  animation:popIn .45s cubic-bezier(.68,-.55,.265,1.55);
+}
+@keyframes popIn{
+  0%{transform:scale(.3);opacity:0}
+  60%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+#modal{
+  position:fixed;inset:0;z-index:200;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(3,4,94,.65);backdrop-filter:blur(8px);
+  padding:16px;
+}
+.modal-box{
+  background:rgba(2,62,138,.92);
+  border:1px solid var(--border);
+  border-radius:22px;padding:32px;
+  max-width:460px;width:100%;max-height:80vh;overflow-y:auto;
+}
+
+/* ═══════════════════════════════════════════
+   POINTS FLOAT
+═══════════════════════════════════════════ */
+.pts-float{
+  position:fixed;pointer-events:none;z-index:300;
+  font-family:'Syne',sans-serif;font-weight:800;
+  font-size:1.6rem;color:var(--gold);
+  animation:ptsFly 1.5s ease forwards;
+}
+@keyframes ptsFly{
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(-90px);opacity:0}
+}
+
+/* ═══════════════════════════════════════════
+   PAGE TRANSITIONS
+═══════════════════════════════════════════ */
+.page{animation:pgIn .35s ease}
+@keyframes pgIn{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* ═══════════════════════════════════════════
+   WAVE SVG DIVIDER
+═══════════════════════════════════════════ */
+.wave-bottom{overflow:hidden;line-height:0;margin-top:0}
+.wave-bottom svg{display:block}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY HELPERS
+═══════════════════════════════════════════ */
+.heading{font-family:'Syne',sans-serif;font-weight:800;letter-spacing:-.5px}
+.subhead{font-size:.88rem;color:var(--foam);line-height:1.6}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;
+  background:rgba(0,180,216,.15);border:1px solid rgba(0,180,216,.25);color:var(--wave);
+}
+.chip.hard{background:rgba(239,35,60,.12);border-color:rgba(239,35,60,.25);color:#ff8fa3}
+.chip.medium{background:rgba(255,183,3,.12);border-color:rgba(255,183,3,.25);color:var(--gold)}
+.chip.easy{background:rgba(6,214,160,.12);border-color:rgba(6,214,160,.25);color:var(--teal)}
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--ocean);border-radius:3px}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media(max-width:640px){
+  .navbar{padding:0 16px}
+  .lb-row{grid-template-columns:40px 1fr 60px 70px}
+  .hide-sm{display:none}
+}
+
+/* ═══════════════════════════════════════════
+   HEALTH PAGE SPECIAL
+═══════════════════════════════════════════ */
+.health-stat{
+  background:rgba(0,180,216,.08);
+  border:1px solid rgba(0,180,216,.18);
+  border-radius:12px;padding:16px;text-align:center;
+}
+.health-val{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--wave)}
+
+/* ═══════════════════════════════════════════
+   FACT TICKER
+═══════════════════════════════════════════ */
+.ticker{
+  background:rgba(0,180,216,.08);
+  border:1px solid rgba(0,180,216,.15);
+  border-radius:12px;padding:14px 20px;
+  font-size:.88rem;color:var(--foam);
+  display:flex;align-items:center;gap:10px;
+  transition:all .4s;
+}
+
+/* Daily countdown */
+.countdown{
+  font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;
+  color:var(--wave);letter-spacing:2px;
+}
+</style>
+</head>
+<body>
+
+<!-- Animated background canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Navbar -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo" onclick="go('home')">🌊 Ocean<span>Quest</span></div>
+  <div class="nav-links" id="nav-guest">
+    <button class="nav-btn" onclick="go('home')">Home</button>
+    <button class="nav-btn" onclick="go('marine')">Explorer</button>
+    <button class="nav-btn" onclick="go('leaderboard')">Leaderboard</button>
+    <button class="nav-btn" onclick="go('health')">Ocean Health</button>
+    <button class="nav-btn" onclick="go('login')" style="margin-left:8px">Login</button>
+    <button class="nav-pill" onclick="go('register')">Register</button>
+  </div>
+  <div class="nav-links" id="nav-auth" style="display:none">
+    <button class="nav-btn" onclick="go('dashboard')" id="nb-dash">Dashboard</button>
+    <button class="nav-btn" onclick="go('quiz')" id="nb-quiz">Quiz</button>
+    <button class="nav-btn" onclick="go('daily')" id="nb-daily">📅 Daily</button>
+    <button class="nav-btn" onclick="go('marine')">🐠 Explorer</button>
+    <button class="nav-btn" onclick="go('leaderboard')">🏆</button>
+    <button class="nav-btn" onclick="go('health')">🌊</button>
+    <button class="nav-btn" onclick="go('badges')">🎖️</button>
+    <div class="nav-user">
+      <div class="nav-avatar" id="nav-av">?</div>
+      <span id="nav-uname" style="font-size:.82rem"></span>
+    </div>
+    <button class="nav-btn" style="color:#ff8fa3" onclick="doLogout()">Logout</button>
+  </div>
+</nav>
+
+<!-- App container -->
+<div id="app" style="padding-top:64px"></div>
+
+<!-- Toast container -->
+<div id="toast-wrap"></div>
+
+<!-- Badge popup -->
+<div id="badge-popup">
+  <div class="badge-popup-box">
+    <div id="bp-emoji" style="font-size:5rem;margin-bottom:12px"></div>
+    <div class="heading" style="font-size:1.4rem;color:var(--gold);margin-bottom:6px">Badge Unlocked!</div>
+    <div id="bp-name" style="font-size:1.1rem;font-weight:600;color:#fff;margin-bottom:4px"></div>
+    <div id="bp-desc" style="font-size:.85rem;color:var(--foam);margin-bottom:24px"></div>
+    <button class="btn btn-ocean" onclick="closeBP()">Awesome! 🎉</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   BACKGROUND CANVAS
+═══════════════════════════════════════════ */
+(function(){
+  const c = document.getElementById('bg-canvas');
+  const ctx = c.getContext('2d');
+  let W,H,bubbles=[];
+
+  function resize(){
+    W=c.width=window.innerWidth;
+    H=c.height=window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize',resize);
+
+  for(let i=0;i<30;i++){
+    bubbles.push({
+      x:Math.random()*window.innerWidth,
+      y:window.innerHeight+Math.random()*window.innerHeight,
+      r:Math.random()*22+5,
+      speed:Math.random()*0.4+0.15,
+      opacity:Math.random()*0.18+0.04,
+    });
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // Gradient background
+    const g=ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,'#03045E');
+    g.addColorStop(0.4,'#023E8A');
+    g.addColorStop(0.75,'#0077B6');
+    g.addColorStop(1,'#00B4D8');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H);
+
+    // Bubbles
+    bubbles.forEach(b=>{
+      ctx.beginPath();
+      ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(144,224,239,${b.opacity})`;
+      ctx.lineWidth=1;
+      ctx.stroke();
+      b.y-=b.speed;
+      if(b.y<-b.r*2){b.y=H+b.r;b.x=Math.random()*W;}
+    });
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let STATE = {
+  user: null,
+  page: 'home',
+  quiz: null,
+  charts: {},
+};
+
+/* ═══════════════════════════════════════════
+   MOCK DATA
+═══════════════════════════════════════════ */
+const USERS_DB = {};
+let MOCK_USER = null;
+
+const QUESTIONS = [
+  // Marine Biodiversity
+  {id:1,topic:'Marine Biodiversity',difficulty:1,q:'What is the largest ocean on Earth?',opts:{a:'Atlantic',b:'Indian',c:'Pacific',d:'Arctic'},ans:'c',exp:'The Pacific covers over 30% of Earth\'s surface.',fact:'🐋 All continents could fit inside the Pacific!'},
+  {id:2,topic:'Marine Biodiversity',difficulty:1,q:'Which sea creature has three hearts and blue blood?',opts:{a:'Dolphin',b:'Octopus',c:'Starfish',d:'Jellyfish'},ans:'b',exp:'Octopuses have three hearts. Their blood is blue due to copper-based hemocyanin.',fact:'🐙 Octopuses are among the most intelligent invertebrates!'},
+  {id:3,topic:'Marine Biodiversity',difficulty:2,q:'Which fish can change its sex during its lifetime?',opts:{a:'Tuna',b:'Salmon',c:'Clownfish',d:'Herring'},ans:'c',exp:'Clownfish are sequential hermaphrodites — dominant fish becomes female.',fact:'🐠 In Finding Nemo, Nemo\'s dad would become female in real life!'},
+  {id:4,topic:'Marine Biodiversity',difficulty:2,q:'What are coral reefs made of?',opts:{a:'Rocks',b:'Sand',c:'Seaweed',d:'Tiny animal skeletons'},ans:'d',exp:'Corals are tiny animals whose calcium carbonate skeletons form reefs.',fact:'🪸 Coral reefs support 25% of all marine life despite covering less than 1% of the ocean!'},
+  {id:5,topic:'Marine Biodiversity',difficulty:3,q:'What is bioluminescence in marine animals?',opts:{a:'Changing color',b:'Producing light via chemical reactions',c:'Echolocation',d:'Skin hardening'},ans:'b',exp:'Bioluminescence is light produced by living organisms through chemical reactions.',fact:'💡 Over 75% of deep-sea creatures are bioluminescent!'},
+  // Ocean Pollution
+  {id:6,topic:'Ocean Pollution',difficulty:1,q:'What is the most common type of ocean pollution?',opts:{a:'Oil spills',b:'Plastic waste',c:'Chemical dumping',d:'Noise pollution'},ans:'b',exp:'Plastic is the most widespread pollutant in the ocean by volume.',fact:'♻️ Over 8 million tons of plastic enter the ocean every year!'},
+  {id:7,topic:'Ocean Pollution',difficulty:1,q:'What are microplastics?',opts:{a:'Large plastic bags',b:'Biodegradable plastic',c:'Plastic less than 5mm',d:'Plastic bottles'},ans:'c',exp:'Microplastics are tiny plastic fragments under 5mm.',fact:'😱 Microplastics have been found in human blood!'},
+  {id:8,topic:'Ocean Pollution',difficulty:2,q:'What is ocean acidification caused by?',opts:{a:'Plastic pollution',b:'Absorption of CO2',c:'Oil spills',d:'Overfishing'},ans:'b',exp:'Oceans absorb CO2 from the atmosphere, forming carbonic acid and lowering pH.',fact:'🧪 Ocean pH has dropped 26% in acidity since industrialization!'},
+  {id:9,topic:'Ocean Pollution',difficulty:2,q:'What is "ghost fishing"?',opts:{a:'Illegal night fishing',b:'Abandoned gear trapping marine life',c:'Overfishing with large nets',d:'Fishing in protected areas'},ans:'b',exp:'Ghost fishing occurs when lost or abandoned nets continue trapping marine animals.',fact:'👻 Over 640,000 tons of fishing gear is lost in the ocean annually!'},
+  {id:10,topic:'Ocean Pollution',difficulty:3,q:'What percentage of ocean pollution comes from land?',opts:{a:'20%',b:'50%',c:'80%',d:'95%'},ans:'c',exp:'About 80% of ocean pollution originates from land-based activities.',fact:'🌍 Reducing land pollution is the most effective way to help the ocean!'},
+  // Ocean Ecosystems
+  {id:11,topic:'Ocean Ecosystems',difficulty:1,q:'What do phytoplankton produce that is vital for life?',opts:{a:'Carbon dioxide',b:'Nitrogen',c:'Oxygen',d:'Methane'},ans:'c',exp:'Phytoplankton produce over 50% of Earth\'s oxygen through photosynthesis.',fact:'🌿 Every second breath you take comes from the ocean!'},
+  {id:12,topic:'Ocean Ecosystems',difficulty:2,q:'What is a kelp forest?',opts:{a:'Tropical seaweed reef',b:'Underwater forest of giant kelp',c:'Mangrove ecosystem',d:'Deep-sea coral structure'},ans:'b',exp:'Kelp forests are underwater ecosystems dominated by dense growths of kelp seaweed.',fact:'🌿 Kelp can grow up to 60cm per day — fastest growing plant on Earth!'},
+  {id:13,topic:'Ocean Ecosystems',difficulty:3,q:'What are hydrothermal vents?',opts:{a:'Underwater volcanoes',b:'Cracks releasing hot mineral-rich water',c:'Cold water springs',d:'Underwater geysers'},ans:'b',exp:'Hydrothermal vents are fissures in the seafloor releasing superheated mineral-rich water.',fact:'🌡️ Vent water can reach 400°C without boiling due to extreme pressure!'},
+  // Climate & Oceans
+  {id:14,topic:'Climate & Oceans',difficulty:1,q:'How much has sea level risen in the last century?',opts:{a:'1–2 cm',b:'About 20 cm',c:'1 meter',d:'50 cm'},ans:'b',exp:'Global sea levels have risen about 20cm over the past 100 years.',fact:'🌊 Sea levels are rising faster now than at any point in recorded history!'},
+  {id:15,topic:'Climate & Oceans',difficulty:2,q:'What causes coral bleaching?',opts:{a:'Oil pollution',b:'Ocean warming expelling algae',c:'Overfishing',d:'Plastic pollution'},ans:'b',exp:'When water gets too warm, corals expel their symbiotic algae, turning white.',fact:'🪸 Bleached coral isn\'t dead — but it is severely stressed!'},
+  {id:16,topic:'Climate & Oceans',difficulty:2,q:'What is the thermohaline circulation?',opts:{a:'Surface wind currents',b:'Global ocean conveyor belt',c:'Tidal patterns',d:'El Niño system'},ans:'b',exp:'The thermohaline circulation is a global current driven by temperature and salinity differences.',fact:'🌊 This conveyor belt takes about 1,000 years to complete one full cycle!'},
+  // Ocean Conservation
+  {id:17,topic:'Ocean Conservation',difficulty:1,q:'What does SDG 14 stand for?',opts:{a:'Sustainable Drilling Goal',b:'Life Below Water',c:'Sea Defense Goal',d:'Stop Deep-sea Drilling'},ans:'b',exp:'SDG 14 is the UN goal focused on conserving oceans and marine resources.',fact:'🌍 SDG 14 has 10 targets to protect ocean life by 2030!'},
+  {id:18,topic:'Ocean Conservation',difficulty:2,q:'What is the "30x30" ocean conservation goal?',opts:{a:'Reduce plastic by 30%','b':'Protect 30% of ocean by 2030',c:'Clean 30 ocean patches',d:'Plant 30M corals'},ans:'b',exp:'The 30x30 initiative aims to protect 30% of the world\'s oceans by 2030.',fact:'🌊 Currently less than 3% of the ocean is fully protected!'},
+  {id:19,topic:'Ocean Conservation',difficulty:3,q:'What is "bycatch" in fishing?',opts:{a:'Extra large catch',b:'Non-target species caught accidentally',c:'Illegal fishing practice',d:'Night fishing'},ans:'b',exp:'Bycatch refers to unintentional capture of non-target species like dolphins, turtles, seabirds.',fact:'😢 Bycatch accounts for 40% of all sea catch globally!'},
+  // Ocean Geography
+  {id:20,topic:'Ocean Geography',difficulty:1,q:'How many oceans are officially recognized?',opts:{a:'4',b:'5',c:'6',d:'3'},ans:'b',exp:'There are 5 officially recognized oceans: Pacific, Atlantic, Indian, Arctic, and Southern.',fact:'🌊 The Southern Ocean was officially recognized by IHO only in 2000!'},
+  {id:21,topic:'Ocean Geography',difficulty:1,q:'What is the deepest known point on Earth?',opts:{a:'Puerto Rico Trench',b:'Java Trench',c:'Challenger Deep',d:'Tonga Trench'},ans:'c',exp:'Challenger Deep in the Mariana Trench is the deepest known point at about 11,034 meters.',fact:'🏔️ Mount Everest could fit inside Challenger Deep with 2km to spare!'},
+  {id:22,topic:'Ocean Geography',difficulty:2,q:'What ocean is the smallest?',opts:{a:'Indian',b:'Southern',c:'Arctic',d:'Atlantic'},ans:'c',exp:'The Arctic Ocean is the smallest and shallowest of the five oceans.',fact:'🧊 The Arctic Ocean is mostly covered by sea ice in winter!'},
+];
+
+const TOPICS = [
+  {id:'Marine Biodiversity',emoji:'🐠',desc:'Coral reefs, fish, whales & more'},
+  {id:'Ocean Pollution',emoji:'♻️',desc:'Plastic, oil spills, noise'},
+  {id:'Ocean Ecosystems',emoji:'🌿',desc:'Food chains, deep sea, tide pools'},
+  {id:'Climate & Oceans',emoji:'🌡️',desc:'Sea level rise, acidification'},
+  {id:'Ocean Conservation',emoji:'🛡️',desc:'MPAs, SDG 14, sustainable fishing'},
+  {id:'Ocean Geography',emoji:'🗺️',desc:'Oceans, trenches, gyres'},
+];
+
+const SPECIES = [
+  {name:'Blue Whale',emoji:'🐋',habitat:'Open Ocean',fact:'Largest animal ever on Earth',conservation:'Endangered',desc:'The blue whale can reach 30m and 200 tons. Its heart alone is the size of a small car.'},
+  {name:'Great White Shark',emoji:'🦈',habitat:'Open Ocean',fact:'Detects 1 drop of blood in 25 gallons',conservation:'Vulnerable',desc:'Apex predator with 300 teeth. Despite reputation, humans are not its preferred prey.'},
+  {name:'Clownfish',emoji:'🐠',habitat:'Coral Reef',fact:'All clownfish are born male',conservation:'Least Concern',desc:'Lives among sea anemone tentacles, immune to their sting through a protective mucus coat.'},
+  {name:'Octopus',emoji:'🐙',habitat:'Coral Reef',fact:'Has three hearts and blue blood',conservation:'Least Concern',desc:'Highly intelligent, capable of problem-solving, tool use, and extraordinary camouflage.'},
+  {name:'Sea Turtle',emoji:'🐢',habitat:'Coral Reef',fact:'Can live over 100 years',conservation:'Endangered',desc:'Ancient mariners navigating vast oceans using Earth\'s magnetic field as GPS.'},
+  {name:'Dolphin',emoji:'🐬',habitat:'Open Ocean',fact:'Sleeps with one eye open',conservation:'Least Concern',desc:'Highly social and intelligent, using echolocation and complex vocalizations.'},
+  {name:'Anglerfish',emoji:'🐡',habitat:'Deep Sea',fact:'Female is 10x larger than male',conservation:'Least Concern',desc:'Uses a bioluminescent lure to attract prey in the pitch-black deep ocean.'},
+  {name:'Manta Ray',emoji:'🦅',habitat:'Open Ocean',fact:'Largest brain of any fish',conservation:'Vulnerable',desc:'Graceful filter feeders with wingspans up to 7 meters.'},
+  {name:'Starfish',emoji:'⭐',habitat:'Coral Reef',fact:'Can regrow lost arms',conservation:'Least Concern',desc:'Echinoderms with unique hydraulic movement; some flip stomachs outside to feed.'},
+  {name:'Jellyfish',emoji:'🪼',habitat:'Open Ocean',fact:'95% water',conservation:'Least Concern',desc:'Ancient creatures predating dinosaurs — no brain, heart, or bones.'},
+  {name:'Whale Shark',emoji:'🐳',habitat:'Open Ocean',fact:'Largest fish in the sea',conservation:'Endangered',desc:'Gentle giant filter feeder reaching 12m, feeding on plankton.'},
+  {name:'Sea Otter',emoji:'🦦',habitat:'Coastal',fact:'Holds hands while sleeping',conservation:'Endangered',desc:'Uses rocks as tools. Vital for kelp forest health by controlling sea urchin populations.'},
+];
+
+const ALL_BADGES = [
+  {id:1,emoji:'🐠',name:'Ocean Rookie',desc:'Complete your first quiz',condition:'first_quiz',value:1},
+  {id:2,emoji:'🐬',name:'Dolphin Streak',desc:'Log in 3 days in a row',condition:'streak',value:3},
+  {id:3,emoji:'🦈',name:'Shark Brain',desc:'Score 100% in any quiz',condition:'perfect_score',value:10},
+  {id:4,emoji:'🐙',name:'Octopus Master',desc:'Complete all 6 topics',condition:'all_topics',value:6},
+  {id:5,emoji:'🌊',name:'Wave Rider',desc:'Reach 500 total points',condition:'points',value:500},
+  {id:6,emoji:'🐋',name:'Whale Legend',desc:'Reach level 10',condition:'level',value:10},
+  {id:7,emoji:'♻️',name:'Ocean Guardian',desc:'Answer 5 pollution questions correctly',condition:'pollution_correct',value:5},
+  {id:8,emoji:'🪸',name:'Coral Champion',desc:'Score 80%+ in Marine Biodiversity',condition:'topic_accuracy',value:80},
+  {id:9,emoji:'🌍',name:'SDG Hero',desc:'Complete Ocean Conservation topic',condition:'complete_topic',value:5},
+];
+
+const OCEAN_FACTS = [
+  {emoji:'🌊',fact:'The ocean covers more than 70% of Earth\'s surface.'},
+  {emoji:'🕳️',fact:'The deepest point is the Mariana Trench at about 11km deep.'},
+  {emoji:'🔭',fact:'More than 80% of the ocean remains unexplored by humans.'},
+  {emoji:'💨',fact:'The ocean produces over 50% of the world\'s oxygen.'},
+  {emoji:'🪼',fact:'A jellyfish is 95% water.'},
+  {emoji:'🐋',fact:'The blue whale is the largest animal ever known to have existed.'},
+  {emoji:'🪸',fact:'Coral reefs support 25% of all marine life.'},
+  {emoji:'🧊',fact:'The Arctic Ocean is warming 4x faster than the global average.'},
+  {emoji:'♻️',fact:'8 million tons of plastic enter the ocean every year.'},
+  {emoji:'🌡️',fact:'The ocean has absorbed 90% of excess heat from climate change.'},
+];
+
+const MOCK_LEADERBOARD = [
+  {rank:1,username:'DeepDiver42',level:8,points:1840,badges:7,streak:14},
+  {rank:2,username:'CoralQueen',level:7,points:1620,badges:6,streak:9},
+  {rank:3,username:'SharkBrain99',level:6,points:1410,badges:5,streak:21},
+  {rank:4,username:'OceanExplorer',level:6,points:1280,badges:5,streak:7},
+  {rank:5,username:'TideWatcher',level:5,points:1100,badges:4,streak:3},
+  {rank:6,username:'WaveRider7',level:5,points:980,badges:3,streak:5},
+  {rank:7,username:'KelpForest',level:4,points:820,badges:3,streak:2},
+  {rank:8,username:'BlueSea',level:4,points:740,badges:2,streak:1},
+  {rank:9,username:'MarineMike',level:3,points:560,badges:2,streak:4},
+  {rank:10,username:'SeaBreeze',level:2,points:380,badges:1,streak:1},
+];
+
+/* ═══════════════════════════════════════════
+   USER MANAGEMENT (Mock)
+═══════════════════════════════════════════ */
+function createUser(username, email){
+  return {
+    username, email, level:1, points:0, streak:3,
+    badges:[], topicsAttempted:new Set(),
+    attempts:[], correctPollution:0,
+    biodiversityAttempts:[], conservationAttempts:0,
+    quizzesCompleted:0,
+  };
+}
+
+function getLevel(pts){ return Math.min(Math.floor(pts/200)+1,10) }
+function getXP(pts){ return {cur:pts%200,max:200} }
+
+function checkBadges(user){
+  const newBadges=[];
+  ALL_BADGES.forEach(b=>{
+    if(user.badges.find(eb=>eb.id===b.id)) return;
+    let earned=false;
+    if(b.condition==='first_quiz' && user.quizzesCompleted>=1) earned=true;
+    if(b.condition==='streak' && user.streak>=b.value) earned=true;
+    if(b.condition==='points' && user.points>=b.value) earned=true;
+    if(b.condition==='level' && user.level>=b.value) earned=true;
+    if(b.condition==='all_topics' && user.topicsAttempted.size>=6) earned=true;
+    if(b.condition==='pollution_correct' && user.correctPollution>=b.value) earned=true;
+    if(b.condition==='complete_topic' && user.conservationAttempts>=b.value) earned=true;
+    if(b.condition==='topic_accuracy'){
+      if(user.biodiversityAttempts.length>=3){
+        const acc=user.biodiversityAttempts.filter(x=>x).length/user.biodiversityAttempts.length*100;
+        if(acc>=b.value) earned=true;
+      }
+    }
+    if(earned){ user.badges.push(b); newBadges.push(b); }
+  });
+  return newBadges;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function destroyCharts(){
+  Object.values(STATE.charts).forEach(c=>{try{c.destroy()}catch{}});
+  STATE.charts={};
+}
+
+function go(page){
+  destroyCharts();
+  STATE.page=page;
+  const app=document.getElementById('app');
+
+  const renders={
+    home:renderHome,login:renderLogin,register:renderRegister,
+    dashboard:renderDashboard,quiz:renderQuizSelect,
+    daily:renderDaily,marine:renderMarine,
+    leaderboard:renderLeaderboard,health:renderHealth,
+    badges:renderBadges,
+  };
+
+  if(renders[page]){
+    app.innerHTML=`<div class="page">${renders[page]()}</div>`;
+    if(page==='dashboard') afterDashboard();
+    if(page==='leaderboard') afterLeaderboard('alltime');
+    if(page==='health') afterHealth();
+    if(page==='daily') afterDaily();
+    if(page==='marine') afterMarine();
+    if(page==='badges') afterBadges();
+  }
+
+  // update active nav
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+}
+
+/* ═══════════════════════════════════════════
+   HOME
+═══════════════════════════════════════════ */
+function renderHome(){
+  const loggedIn=!!STATE.user;
+  return `
+  <section style="max-width:1100px;margin:0 auto;padding:60px 20px 80px">
+    <!-- Hero -->
+    <div style="text-align:center;padding:60px 0 80px">
+      <div style="font-size:5rem;margin-bottom:16px;animation:float 3s ease-in-out infinite alternate">🌊</div>
+      <h1 class="heading" style="font-size:clamp(2.8rem,7vw,5rem);color:#fff;line-height:1.05;margin-bottom:12px">
+        Ocean<span style="color:var(--wave)">Quest</span>
+      </h1>
+      <p style="font-size:1.15rem;color:var(--foam);margin-bottom:8px">Dive Into Ocean Literacy</p>
+      <p style="font-size:.92rem;color:var(--wave);max-width:500px;margin:0 auto 36px;line-height:1.7">
+        Master ocean science through adaptive quizzes, marine exploration, live data dashboards, and gamified challenges.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-ocean" onclick="go('${loggedIn?'quiz':'register'}')" style="font-size:1rem;padding:14px 32px">
+          🎯 Start Learning
+        </button>
+        <button class="btn btn-ghost" onclick="go('marine')" style="font-size:1rem;padding:14px 28px">
+          🐠 Marine Explorer
+        </button>
+        <button class="btn btn-ghost" onclick="go('daily')" style="font-size:1rem;padding:14px 28px">
+          📅 Daily Challenge
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:64px">
+      ${[['🌊','5 Oceans','Covered'],['❓','60+','Questions'],['🏆','9 Badges','To earn'],['🐠','12 Species','To discover'],['📅','Daily','Challenges'],['⚡','Adaptive','Learning']].map(([e,v,l])=>`
+        <div class="stat-tile">
+          <div style="font-size:1.8rem;margin-bottom:6px">${e}</div>
+          <div class="val">${v}</div>
+          <div class="lbl">${l}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Topics -->
+    <div style="margin-bottom:64px">
+      <h2 class="heading" style="font-size:1.8rem;color:#fff;text-align:center;margin-bottom:8px">Explore 6 Ocean Topics</h2>
+      <p style="text-align:center;color:var(--foam);font-size:.88rem;margin-bottom:28px">Difficulty auto-adjusts to your skill level</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px">
+        ${TOPICS.map(t=>`
+          <div class="card" style="padding:22px;cursor:pointer;transition:all .3s" onmouseover="this.style.borderColor='var(--wave)'" onmouseout="this.style.borderColor='var(--border)'" onclick="go('quiz')">
+            <div style="font-size:2.2rem;margin-bottom:10px">${t.emoji}</div>
+            <div style="font-weight:600;color:#fff;font-size:.95rem;margin-bottom:4px">${t.id}</div>
+            <div style="font-size:.78rem;color:var(--foam)">${t.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div>
+      <h2 class="heading" style="font-size:1.8rem;color:#fff;text-align:center;margin-bottom:28px">How It Works</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+        ${[
+          ['🎯','Take Quizzes','Answer 10 questions per topic. Difficulty adapts based on your performance.'],
+          ['⭐','Earn Points','Correct answers earn points. Speed bonuses for fast answers.'],
+          ['🎖️','Unlock Badges','Complete challenges to earn 9 unique ocean-themed badges.'],
+          ['📊','Track Progress','View your performance across all topics in your dashboard.'],
+        ].map(([e,t,d])=>`
+          <div class="card" style="padding:24px">
+            <div style="font-size:2rem;margin-bottom:12px">${e}</div>
+            <div style="font-weight:600;color:#fff;margin-bottom:6px">${t}</div>
+            <div style="font-size:.82rem;color:var(--foam);line-height:1.6">${d}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  </section>
+  <style>@keyframes float{from{transform:translateY(0)}to{transform:translateY(-12px)}}</style>`;
+}
+
+/* ═══════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════ */
+function renderLogin(){
+  return `
+  <section style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="card" style="padding:40px;width:100%;max-width:400px">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="font-size:3.5rem;margin-bottom:10px">🌊</div>
+        <h2 class="heading" style="font-size:1.8rem;color:#fff">Welcome Back</h2>
+        <p style="font-size:.85rem;color:var(--foam);margin-top:4px">Dive back into your ocean journey</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <input id="l-email" type="email" placeholder="Email" class="field"/>
+        <input id="l-pass"  type="password" placeholder="Password" class="field"/>
+        <button class="btn btn-ocean" style="width:100%;justify-content:center;padding:13px;margin-top:4px" onclick="doLogin()">
+          Login 🌊
+        </button>
+      </div>
+      <p style="text-align:center;font-size:.83rem;color:var(--foam);margin-top:20px">
+        No account? <span style="color:var(--wave);cursor:pointer;text-decoration:underline" onclick="go('register')">Register here</span>
+      </p>
+    </div>
+  </section>`;
+}
+
+function renderRegister(){
+  return `
+  <section style="min-height:calc(100vh - 64px);display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="card" style="padding:40px;width:100%;max-width:400px">
+      <div style="text-align:center;margin-bottom:28px">
+        <div style="font-size:3.5rem;margin-bottom:10px">🐠</div>
+        <h2 class="heading" style="font-size:1.8rem;color:#fff">Join OceanQuest</h2>
+        <p style="font-size:.85rem;color:var(--foam);margin-top:4px">Start your ocean literacy journey</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <input id="r-user" type="text"     placeholder="Username" class="field"/>
+        <input id="r-email" type="email"   placeholder="Email"    class="field"/>
+        <input id="r-pass"  type="password" placeholder="Password" class="field"/>
+        <button class="btn btn-ocean" style="width:100%;justify-content:center;padding:13px;margin-top:4px" onclick="doRegister()">
+          Create Account 🚀
+        </button>
+      </div>
+      <p style="text-align:center;font-size:.83rem;color:var(--foam);margin-top:20px">
+        Already have an account? <span style="color:var(--wave);cursor:pointer;text-decoration:underline" onclick="go('login')">Login</span>
+      </p>
+    </div>
+  </section>`;
+}
+
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim();
+  const pass=document.getElementById('l-pass').value;
+  if(!email||!pass) return toast('Please fill all fields','err');
+  const u=USERS_DB[email];
+  if(!u||u.password!==pass) return toast('Invalid email or password','err');
+  STATE.user=u;
+  MOCK_USER=u;
+  setAuthNav();
+  toast(`Welcome back, ${u.username}! 🌊`);
+  go('dashboard');
+}
+
+function doRegister(){
+  const username=document.getElementById('r-user').value.trim();
+  const email=document.getElementById('r-email').value.trim();
+  const pass=document.getElementById('r-pass').value;
+  if(!username||!email||!pass) return toast('Please fill all fields','err');
+  if(USERS_DB[email]) return toast('Email already registered','err');
+  const u=createUser(username,email);
+  u.password=pass;
+  USERS_DB[email]=u;
+  STATE.user=u;
+  MOCK_USER=u;
+  setAuthNav();
+  toast(`Welcome to OceanQuest, ${username}! 🐠`);
+  go('dashboard');
+}
+
+function doLogout(){
+  STATE.user=null;MOCK_USER=null;
+  setGuestNav();
+  toast('Logged out. See you soon! 🌊');
+  go('home');
+}
+
+function setAuthNav(){
+  document.getElementById('nav-guest').style.display='none';
+  document.getElementById('nav-auth').style.display='flex';
+  document.getElementById('nav-uname').textContent=STATE.user.username;
+  document.getElementById('nav-av').textContent=STATE.user.username[0].toUpperCase();
+}
+function setGuestNav(){
+  document.getElementById('nav-guest').style.display='flex';
+  document.getElementById('nav-auth').style.display='none';
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════ */
+function renderDashboard(){
+  if(!STATE.user) return renderLogin();
+  const u=STATE.user;
+  const xp=getXP(u.points);
+  const pct=Math.round(xp.cur/xp.max*100);
+  const topicStats=getTopicStats(u);
+  const recommended=getRecommended(u,topicStats);
+  const accuracy=u.attempts.length?Math.round(u.attempts.filter(a=>a.correct).length/u.attempts.length*100):0;
+
+  return `
+  <section style="max-width:1000px;margin:0 auto;padding:36px 20px 60px">
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:28px">
+      <div>
+        <h1 class="heading" style="font-size:2rem;color:#fff">Hello, ${u.username}! 🌊</h1>
+        <p style="color:var(--foam);font-size:.88rem">Level ${u.level} Ocean Explorer</p>
+      </div>
+      <button class="btn btn-ocean" onclick="go('quiz')">🎯 Take a Quiz</button>
+    </div>
+
+    <!-- XP bar -->
+    <div class="card" style="padding:18px 22px;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;color:var(--foam);margin-bottom:8px">
+        <span style="font-weight:600;color:var(--wave)">Level ${u.level}</span>
+        <span>${xp.cur} / ${xp.max} XP${u.level<10?' → Level '+(u.level+1):' (MAX)'}</span>
+      </div>
+      <div class="bar-track" style="height:10px">
+        <div class="bar-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-bottom:20px">
+      ${[
+        ['🔥','Streak',u.streak+' days'],
+        ['⭐','Points',u.points],
+        ['🎖️','Badges',u.badges.length],
+        ['🎯','Accuracy',accuracy+'%'],
+        ['📝','Attempts',u.attempts.length],
+        ['🗺️','Topics',u.topicsAttempted.size+'/6'],
+      ].map(([e,l,v])=>`
+        <div class="stat-tile">
+          <div style="font-size:1.5rem;margin-bottom:4px">${e}</div>
+          <div class="val" style="font-size:1.3rem">${v}</div>
+          <div class="lbl">${l}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- Two col: chart + recommended -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;margin-bottom:14px;font-size:.95rem">📊 Topic Performance</h3>
+        <canvas id="radar-chart" height="220"></canvas>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;margin-bottom:14px;font-size:.95rem">📚 Recommended</h3>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${recommended.map(r=>`
+            <button class="btn btn-ghost btn-sm" style="justify-content:flex-start;text-align:left" onclick="startQuiz('${r}')">
+              ${TOPICS.find(t=>t.id===r)?.emoji||'🌊'} ${r}
+            </button>
+          `).join('')}
+        </div>
+        <div class="divider"></div>
+        <h3 style="font-weight:600;color:#fff;margin-bottom:10px;font-size:.95rem">🏅 Recent Badges</h3>
+        ${u.badges.length?u.badges.slice(-3).map(b=>`
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.85rem">
+            <span style="font-size:1.3rem">${b.emoji}</span>
+            <div>
+              <div style="color:#fff;font-weight:500">${b.name}</div>
+              <div style="font-size:.75rem;color:var(--foam)">${b.desc}</div>
+            </div>
+          </div>
+        `).join(''):`<p style="color:var(--foam);font-size:.83rem">Take a quiz to earn badges! 🎖️</p>`}
+      </div>
+    </div>
+
+    <!-- Recent history -->
+    <div class="card" style="padding:20px">
+      <h3 style="font-weight:600;color:#fff;margin-bottom:14px;font-size:.95rem">🕐 Recent Activity</h3>
+      ${u.attempts.length?`
+        <div style="display:flex;flex-direction:column;gap:0">
+          ${u.attempts.slice(-8).reverse().map(a=>`
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(144,224,239,.07);font-size:.83rem">
+              <span style="color:var(--foam)">${a.topic?.split(' ')[0]||'Quiz'}</span>
+              <span>${a.correct?'✅':'❌'}</span>
+              <span class="chip ${a.difficulty===1?'easy':a.difficulty===2?'medium':'hard'}" style="font-size:.7rem">${['','Easy','Medium','Hard'][a.difficulty||1]}</span>
+            </div>
+          `).join('')}
+        </div>
+      `:`<p style="color:var(--foam);font-size:.85rem">No attempts yet! Take a quiz to get started 🎯</p>`}
+    </div>
+  </section>`;
+}
+
+function afterDashboard(){
+  if(!STATE.user) return;
+  const stats=getTopicStats(STATE.user);
+  const labels=Object.keys(stats).map(t=>t.split(' ')[0]);
+  const vals=Object.values(stats).map(s=>s.accuracy);
+  const ctx=document.getElementById('radar-chart')?.getContext('2d');
+  if(!ctx) return;
+  STATE.charts['radar']=new Chart(ctx,{
+    type:'radar',
+    data:{
+      labels,
+      datasets:[{
+        label:'Accuracy %',data:vals,
+        backgroundColor:'rgba(0,180,216,.18)',
+        borderColor:'#00B4D8',pointBackgroundColor:'#90E0EF',
+        pointBorderColor:'#fff',borderWidth:2,
+      }]
+    },
+    options:{
+      responsive:true,
+      scales:{r:{min:0,max:100,ticks:{color:'#90E0EF',font:{size:9}},grid:{color:'rgba(144,224,239,.12)'},pointLabels:{color:'#CAF0F8',font:{size:10}}}},
+      plugins:{legend:{display:false}},
+    }
+  });
+}
+
+function getTopicStats(u){
+  const stats={};
+  TOPICS.forEach(t=>{
+    const attempts=u.attempts.filter(a=>a.topic===t.id);
+    stats[t.id]={
+      attempted:attempts.length,
+      correct:attempts.filter(a=>a.correct).length,
+      accuracy:attempts.length?Math.round(attempts.filter(a=>a.correct).length/attempts.length*100):0,
+    };
+  });
+  return stats;
+}
+
+function getRecommended(u,stats){
+  const never=TOPICS.filter(t=>!stats[t.id].attempted).map(t=>t.id);
+  const tried=TOPICS.filter(t=>stats[t.id].attempted>0).sort((a,b)=>stats[a.id].accuracy-stats[b.id].accuracy).map(t=>t.id);
+  return [...never,...tried].slice(0,3);
+}
+
+/* ═══════════════════════════════════════════
+   QUIZ
+═══════════════════════════════════════════ */
+function renderQuizSelect(){
+  if(!STATE.user) return renderLogin();
+  return `
+  <section style="max-width:900px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:36px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">🎯 Choose a Topic</h1>
+      <p style="color:var(--foam);font-size:.88rem">Difficulty adapts automatically to your performance level</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">
+      ${TOPICS.map(t=>`
+        <div class="card" style="padding:26px;cursor:pointer;transition:all .3s"
+          onmouseover="this.style.borderColor='var(--wave)';this.style.transform='translateY(-4px)'"
+          onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'"
+          onclick="startQuiz('${t.id}')">
+          <div style="font-size:2.8rem;margin-bottom:12px">${t.emoji}</div>
+          <div style="font-weight:700;color:#fff;font-size:1rem;margin-bottom:5px">${t.id}</div>
+          <div style="font-size:.78rem;color:var(--foam);margin-bottom:12px">${t.desc}</div>
+          ${STATE.user?`<div class="chip ${getDiffChip(getDifficulty(STATE.user,t.id))}">
+            ${['','⚡ Easy','⚡⚡ Medium','⚡⚡⚡ Hard'][getDifficulty(STATE.user,t.id)]} Mode
+          </div>`:''}
+        </div>
+      `).join('')}
+    </div>
+  </section>`;
+}
+
+function getDiffChip(d){ return d===1?'easy':d===2?'medium':'hard'; }
+
+function getDifficulty(user,topic){
+  const last5=user.attempts.filter(a=>a.topic===topic).slice(-5);
+  if(!last5.length) return 1;
+  const acc=last5.filter(a=>a.correct).length/last5.length*100;
+  const cur=last5[last5.length-1]?.difficulty||1;
+  if(acc>=80) return Math.min(cur+1,3);
+  if(acc<=40) return Math.max(cur-1,1);
+  return cur;
+}
+
+function startQuiz(topic){
+  if(!STATE.user) return go('login');
+  const diff=getDifficulty(STATE.user,topic);
+  let qs=QUESTIONS.filter(q=>q.topic===topic&&q.difficulty===diff);
+  if(!qs.length) qs=QUESTIONS.filter(q=>q.topic===topic);
+  if(!qs.length){ toast('No questions for this topic yet!','err'); return; }
+
+  // shuffle & take up to 5
+  qs=[...qs].sort(()=>Math.random()-.5).slice(0,5);
+
+  STATE.quiz={
+    questions:qs,topic,diff,
+    diffLabel:['','Easy','Medium','Hard'][diff],
+    idx:0,score:0,totalPts:0,
+    timeLeft:30,timer:null,
+  };
+  renderQuizQ();
+}
+
+function renderQuizQ(){
+  const qz=STATE.quiz;
+  if(qz.idx>=qz.questions.length){ showResults(); return; }
+  const q=qz.questions[qz.idx];
+  const prog=Math.round(qz.idx/qz.questions.length*100);
+
+  document.getElementById('app').innerHTML=`<div class="page" style="max-width:680px;margin:0 auto;padding:36px 20px 60px">
+    <!-- top bar -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-size:.82rem;color:var(--foam)">${qz.topic}</span>
+      <span class="chip ${getDiffChip(qz.diff)}">${['','⚡','⚡⚡','⚡⚡⚡'][qz.diff]} ${qz.diffLabel}</span>
+    </div>
+    <!-- progress -->
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--foam);margin-bottom:6px">
+      <span>Question ${qz.idx+1} of ${qz.questions.length}</span>
+      <span>Score: ${qz.score}/${qz.idx}</span>
+    </div>
+    <div class="bar-track" style="height:8px;margin-bottom:16px">
+      <div class="bar-fill" style="width:${prog}%"></div>
+    </div>
+    <!-- timer -->
+    <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--foam);margin-bottom:6px">
+      <span>Time remaining</span><span id="timer-txt">${qz.timeLeft}s</span>
+    </div>
+    <div class="timer-track" style="height:7px;margin-bottom:22px">
+      <div class="timer-fill" id="timer-bar" style="width:100%"></div>
+    </div>
+    <!-- question -->
+    <div class="card" style="padding:22px 24px;margin-bottom:18px">
+      <p style="font-size:1.05rem;font-weight:500;color:#fff;line-height:1.6">${q.q}</p>
+    </div>
+    <!-- options -->
+    <div style="display:flex;flex-direction:column;gap:10px" id="opts">
+      ${Object.entries(q.opts).map(([k,v])=>`
+        <button class="q-opt" id="opt-${k}" onclick="answerQ('${q.id}','${k}')">
+          <span class="opt-key">${k.toUpperCase()}</span>${v}
+        </button>
+      `).join('')}
+    </div>
+    <!-- fun fact (hidden) -->
+    <div id="funfact" class="card" style="padding:16px;margin-top:16px;display:none">
+      <p id="funfact-text" style="font-size:.88rem;color:var(--foam);line-height:1.6"></p>
+    </div>
+    <!-- next btn -->
+    <div style="margin-top:18px;text-align:right">
+      <button id="next-btn" class="btn btn-ocean" style="display:none" onclick="nextQ()">
+        ${qz.idx+1<qz.questions.length?'Next →':'See Results 🏆'}
+      </button>
+    </div>
+  </div>`;
+
+  startTimer(q.id);
+}
+
+function startTimer(qid){
+  STATE.quiz.timeLeft=30;
+  clearInterval(STATE.quiz.timer);
+  STATE.quiz.timer=setInterval(()=>{
+    STATE.quiz.timeLeft--;
+    const pct=(STATE.quiz.timeLeft/30)*100;
+    const bar=document.getElementById('timer-bar');
+    const txt=document.getElementById('timer-txt');
+    if(bar) bar.style.width=pct+'%';
+    if(txt) txt.textContent=STATE.quiz.timeLeft+'s';
+    if(STATE.quiz.timeLeft<=0){
+      clearInterval(STATE.quiz.timer);
+      answerQ(STATE.quiz.questions[STATE.quiz.idx].id,'x');
+    }
+  },1000);
+}
+
+function answerQ(qid,option){
+  clearInterval(STATE.quiz.timer);
+  const q=STATE.quiz.questions[STATE.quiz.idx];
+  const correct=option===q.ans;
+  const timeTaken=30-STATE.quiz.timeLeft;
+
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.q-opt').forEach(b=>{
+    const k=b.id.replace('opt-','');
+    if(k===q.ans) b.classList.add('correct');
+    else if(k===option&&!correct) b.classList.add('wrong');
+  });
+
+  const pts=correct?({1:10,2:20,3:30}[q.difficulty]+(timeTaken<=10?5:0)):0;
+  if(correct){
+    STATE.quiz.score++;
+    STATE.quiz.totalPts+=pts;
+    floatPts(pts);
+  }
+
+  const ff=document.getElementById('funfact');
+  const fft=document.getElementById('funfact-text');
+  if(ff&&fft){
+    ff.style.display='block';
+    fft.innerHTML=`<strong style="color:${correct?'var(--teal)':'var(--coral)'}">${correct?'✅ Correct!':'❌ Wrong'}</strong> ${q.exp}<br><em style="color:var(--gold)">${q.fact}</em>`;
+  }
+  document.getElementById('next-btn').style.display='inline-flex';
+
+  // Record attempt
+  if(STATE.user){
+    const u=STATE.user;
+    u.attempts.push({topic:q.topic,correct,difficulty:q.difficulty,qid});
+    u.points+=pts;
+    u.level=getLevel(u.points);
+    u.topicsAttempted.add(q.topic);
+    if(q.topic==='Ocean Pollution'&&correct) u.correctPollution++;
+    if(q.topic==='Marine Biodiversity') u.biodiversityAttempts.push(correct);
+    if(q.topic==='Ocean Conservation') u.conservationAttempts++;
+    const newBadges=checkBadges(u);
+    if(newBadges.length) setTimeout(()=>showBadgePopup(newBadges[0]),700);
+  }
+}
+
+function nextQ(){
+  STATE.quiz.idx++;
+  renderQuizQ();
+}
+
+function showResults(){
+  if(STATE.user) STATE.user.quizzesCompleted++;
+  const qz=STATE.quiz;
+  const pct=Math.round(qz.score/qz.questions.length*100);
+  const grades=[
+    {min:90,grade:'🌊 Ocean Master!',c:'var(--wave)'},
+    {min:70,grade:'🐬 Dolphin Level!',c:'#7dd3fc'},
+    {min:50,grade:'🐠 Keep Swimming!',c:'var(--gold)'},
+    {min:0,grade:'🐚 Shell Collector',c:'#fb923c'},
+  ];
+  const g=grades.find(x=>pct>=x.min);
+
+  document.getElementById('app').innerHTML=`<div class="page" style="max-width:560px;margin:0 auto;padding:60px 20px;text-align:center">
+    <div class="card" style="padding:40px;margin-bottom:24px">
+      <div style="font-size:4rem;margin-bottom:16px">🏆</div>
+      <h2 class="heading" style="font-size:2rem;color:#fff;margin-bottom:10px">Quiz Complete!</h2>
+      <div class="heading" style="font-size:3.5rem;color:${g.c};margin:10px 0">${qz.score}/${qz.questions.length}</div>
+      <div style="font-size:1.2rem;color:${g.c};font-weight:600;margin-bottom:8px">${g.grade}</div>
+      <div style="font-size:.9rem;color:var(--foam);margin-bottom:16px">${pct}% accuracy</div>
+      <div style="font-size:1.1rem;color:var(--gold);font-weight:700">+${qz.totalPts} points earned! ⭐</div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-ocean" onclick="startQuiz('${qz.topic}')">Try Again 🔄</button>
+      <button class="btn btn-ghost" onclick="go('quiz')">Other Topics 🎯</button>
+      <button class="btn btn-ghost" onclick="go('dashboard')">Dashboard 📊</button>
+    </div>
+  </div>`;
+}
+
+function floatPts(pts){
+  const el=document.createElement('div');
+  el.className='pts-float';
+  el.textContent='+'+pts+' ⭐';
+  el.style.cssText=`top:45%;left:${38+Math.random()*20}%;`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1600);
+}
+
+/* ═══════════════════════════════════════════
+   DAILY CHALLENGE
+═══════════════════════════════════════════ */
+function renderDaily(){
+  return `
+  <section style="max-width:660px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:30px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">📅 Daily Challenge</h1>
+      <p style="color:var(--foam);font-size:.88rem">One special question per day • 2× bonus points</p>
+    </div>
+    <div id="daily-wrap"></div>
+  </section>`;
+}
+
+function afterDaily(){
+  const wrap=document.getElementById('daily-wrap');
+  if(!wrap) return;
+
+  if(!STATE.user){
+    wrap.innerHTML=`<div class="card" style="padding:32px;text-align:center">
+      <div style="font-size:3rem;margin-bottom:12px">🔒</div>
+      <p style="color:var(--foam);margin-bottom:16px">Login to take the daily challenge!</p>
+      <button class="btn btn-ocean" onclick="go('login')">Login 🌊</button>
+    </div>`;
+    return;
+  }
+
+  const today=new Date().toDateString();
+  const alreadyDone=STATE.user.dailyDone===today;
+  const todayQ=QUESTIONS[new Date().getDate()%QUESTIONS.length];
+
+  // countdown to midnight
+  const now=new Date();
+  const midnight=new Date(now); midnight.setHours(24,0,0,0);
+  const secsLeft=Math.floor((midnight-now)/1000);
+  const h=Math.floor(secsLeft/3600),m=Math.floor((secsLeft%3600)/60);
+
+  if(alreadyDone){
+    wrap.innerHTML=`<div class="card" style="padding:36px;text-align:center">
+      <div style="font-size:4rem;margin-bottom:12px">${STATE.user.dailyCorrect?'✅':'❌'}</div>
+      <h3 class="heading" style="color:#fff;font-size:1.4rem;margin-bottom:8px">Challenge Complete!</h3>
+      <p style="color:var(--foam);font-size:.88rem;margin-bottom:16px">You ${STATE.user.dailyCorrect?'nailed':'attempted'} today's challenge.</p>
+      <div style="color:var(--wave);font-size:.88rem">Next challenge in: <strong style="color:#fff">${h}h ${m}m</strong></div>
+    </div>`;
+    return;
+  }
+
+  wrap.innerHTML=`<div class="card" style="padding:28px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div class="chip" style="background:rgba(255,183,3,.12);border-color:rgba(255,183,3,.25);color:var(--gold)">⭐ 50 Bonus Points</div>
+      <span style="font-size:.78rem;color:var(--foam)">Resets in ${h}h ${m}m</span>
+    </div>
+    <div class="chip" style="margin-bottom:14px">${todayQ.topic}</div>
+    <p style="font-size:1.05rem;color:#fff;font-weight:500;margin-bottom:22px;line-height:1.6">${todayQ.q}</p>
+    <div style="display:flex;flex-direction:column;gap:10px" id="daily-opts">
+      ${Object.entries(todayQ.opts).map(([k,v])=>`
+        <button class="q-opt" id="dopt-${k}" onclick="submitDaily('${k}','${todayQ.ans}','${todayQ.exp}','${todayQ.fact?.replace(/'/g,"\\'")||''}')">
+          <span class="opt-key">${k.toUpperCase()}</span>${v}
+        </button>
+      `).join('')}
+    </div>
+    <div id="daily-result" style="display:none;margin-top:16px"></div>
+  </div>`;
+}
+
+function submitDaily(option,ans,exp,fact){
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);
+  const correct=option===ans;
+  document.querySelectorAll('.q-opt').forEach(b=>{
+    const k=b.id.replace('dopt-','');
+    if(k===ans) b.classList.add('correct');
+    else if(k===option&&!correct) b.classList.add('wrong');
+  });
+  const pts=correct?50:0;
+  const res=document.getElementById('daily-result');
+  if(res){
+    res.style.display='block';
+    res.innerHTML=`<div class="card" style="padding:14px;font-size:.88rem;color:var(--foam)">
+      <strong style="color:${correct?'var(--teal)':'var(--coral)'}">${correct?'✅ Correct!':'❌ Wrong'}</strong> ${exp}<br>
+      <em style="color:var(--gold)">${fact}</em><br>
+      ${correct?`<span style="color:var(--gold);font-weight:700">+${pts} bonus points!</span>`:''}
+    </div>`;
+  }
+  if(STATE.user){
+    STATE.user.dailyDone=new Date().toDateString();
+    STATE.user.dailyCorrect=correct;
+    STATE.user.points+=pts;
+    STATE.user.level=getLevel(STATE.user.points);
+    if(correct) floatPts(pts);
+    const nb=checkBadges(STATE.user);
+    if(nb.length) setTimeout(()=>showBadgePopup(nb[0]),700);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MARINE EXPLORER
+═══════════════════════════════════════════ */
+let shownSpecies=SPECIES;
+function renderMarine(){
+  return `
+  <section style="max-width:1000px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:28px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">🐠 Marine Explorer</h1>
+      <p style="color:var(--foam);font-size:.88rem">Discover ocean creatures and their incredible secrets</p>
+    </div>
+    <!-- Fact ticker -->
+    <div class="ticker" id="fact-ticker" style="margin-bottom:22px">
+      <span style="font-size:1.5rem" id="fact-emoji">🌊</span>
+      <span id="fact-text" style="flex:1">Loading ocean fact...</span>
+    </div>
+    <!-- Filters -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px" id="habitat-filters">
+      ${['All','Open Ocean','Coral Reef','Deep Sea','Coastal'].map((h,i)=>`
+        <button class="btn btn-ghost btn-sm ${i===0?'active-filter':''}" data-h="${h}" onclick="filterH(this,'${h}')">${h}</button>
+      `).join('')}
+    </div>
+    <!-- Grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px" id="species-grid">
+    </div>
+  </section>`;
+}
+
+function afterMarine(){
+  // rotating fact
+  let fi=0;
+  function showFact(){
+    const f=OCEAN_FACTS[fi%OCEAN_FACTS.length];
+    document.getElementById('fact-emoji').textContent=f.emoji;
+    document.getElementById('fact-text').textContent=f.fact;
+    fi++;
+  }
+  showFact();
+  const tid=setInterval(()=>{
+    if(!document.getElementById('fact-ticker')){clearInterval(tid);return;}
+    showFact();
+  },5000);
+
+  renderSpeciesGrid(SPECIES);
+}
+
+function filterH(btn,habitat){
+  document.querySelectorAll('[data-h]').forEach(b=>b.classList.remove('active-filter'));
+  btn.classList.add('active-filter');
+  const filtered=habitat==='All'?SPECIES:SPECIES.filter(s=>s.habitat===habitat);
+  renderSpeciesGrid(filtered);
+}
+
+function renderSpeciesGrid(list){
+  const grid=document.getElementById('species-grid');
+  if(!grid) return;
+  grid.innerHTML=list.map((s,i)=>`
+    <div class="species-card" onclick="openSpecies(${SPECIES.indexOf(s)})">
+      <div style="font-size:3rem;margin-bottom:10px">${s.emoji}</div>
+      <div style="font-weight:600;color:#fff;font-size:.9rem;margin-bottom:4px">${s.name}</div>
+      <div style="font-size:.74rem;color:var(--wave);margin-bottom:8px">${s.habitat}</div>
+      <div style="font-size:.76rem;color:var(--gold);line-height:1.4">${s.fact}</div>
+      <div style="margin-top:10px">
+        <span style="font-size:.7rem;padding:3px 8px;border-radius:10px;${s.conservation==='Endangered'?'background:rgba(239,35,60,.15);color:#ff8fa3':s.conservation==='Vulnerable'?'background:rgba(255,183,3,.12);color:var(--gold)':'background:rgba(6,214,160,.12);color:var(--teal)'}">${s.conservation}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openSpecies(i){
+  const s=SPECIES[i];
+  document.getElementById('modal-box').innerHTML=`
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:4.5rem;margin-bottom:12px">${s.emoji}</div>
+      <h3 class="heading" style="font-size:1.6rem;color:#fff;margin-bottom:6px">${s.name}</h3>
+      <span class="chip">${s.habitat}</span>
+    </div>
+    <p style="color:var(--foam);font-size:.9rem;line-height:1.7;margin-bottom:12px">${s.desc}</p>
+    <div style="background:rgba(255,183,3,.08);border:1px solid rgba(255,183,3,.2);border-radius:10px;padding:12px;margin-bottom:16px;font-size:.85rem;color:var(--gold)">
+      💡 ${s.fact}
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:.8rem;padding:5px 12px;border-radius:12px;${s.conservation==='Endangered'?'background:rgba(239,35,60,.15);color:#ff8fa3':s.conservation==='Vulnerable'?'background:rgba(255,183,3,.12);color:var(--gold)':'background:rgba(6,214,160,.12);color:var(--teal)'}">
+        ${s.conservation}
+      </span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">Close</button>
+    </div>`;
+  document.getElementById('modal').style.display='flex';
+}
+
+/* ═══════════════════════════════════════════
+   LEADERBOARD
+═══════════════════════════════════════════ */
+function renderLeaderboard(){
+  return `
+  <section style="max-width:820px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:28px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">🏆 Leaderboard</h1>
+      <p style="color:var(--foam);font-size:.88rem">Top Ocean Explorers</p>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:22px">
+      <button class="btn btn-ocean btn-sm" id="lb-all" onclick="afterLeaderboard('alltime')">All Time</button>
+      <button class="btn btn-ghost btn-sm" id="lb-week" onclick="afterLeaderboard('weekly')">This Week</button>
+    </div>
+    <div class="card" id="lb-wrap"></div>
+  </section>`;
+}
+
+function afterLeaderboard(mode){
+  const wrap=document.getElementById('lb-wrap');
+  if(!wrap) return;
+
+  let rows=[...MOCK_LEADERBOARD];
+  if(STATE.user){
+    const myRow={rank:0,username:STATE.user.username,level:STATE.user.level,points:STATE.user.points,badges:STATE.user.badges.length,streak:STATE.user.streak};
+    const inserted=false;
+    // find rank
+    let rank=rows.findIndex(r=>r.points<myRow.points);
+    if(rank===-1) rank=rows.length;
+    rows.splice(rank,0,myRow);
+    rows.forEach((r,i)=>r.rank=i+1);
+    rows=rows.slice(0,10);
+  }
+
+  const medals=['🥇','🥈','🥉'];
+  wrap.innerHTML=`
+    <div class="lb-row lb-head" style="border-bottom:1px solid var(--border)">
+      <span>Rank</span><span>Explorer</span><span style="text-align:center">Level</span>
+      <span style="text-align:center">Points</span>
+      <span class="hide-sm" style="text-align:center">Badges</span>
+      <span class="hide-sm" style="text-align:center">Streak</span>
+    </div>
+    ${rows.map(u=>`
+      <div class="lb-row ${STATE.user&&u.username===STATE.user.username?'me':''}">
+        <span style="font-weight:700;font-size:1rem;color:${u.rank===1?'#FFD700':u.rank===2?'#C0C0C0':u.rank===3?'#CD7F32':'var(--foam)'}">
+          ${medals[u.rank-1]||'#'+u.rank}
+        </span>
+        <span style="font-weight:600;color:#fff;font-size:.9rem">
+          ${u.username}${STATE.user&&u.username===STATE.user.username?' 👈':''}
+        </span>
+        <span style="text-align:center;color:var(--foam);font-size:.85rem">Lv.${u.level}</span>
+        <span style="text-align:center;color:var(--gold);font-weight:700;font-size:.9rem">${u.points}</span>
+        <span class="hide-sm" style="text-align:center;font-size:.85rem">${u.badges} 🎖️</span>
+        <span class="hide-sm" style="text-align:center;color:#fb923c;font-size:.82rem">${u.streak}d 🔥</span>
+      </div>
+    `).join('')}`;
+}
+
+/* ═══════════════════════════════════════════
+   OCEAN HEALTH
+═══════════════════════════════════════════ */
+function renderHealth(){
+  return `
+  <section style="max-width:1000px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:28px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">🌊 Ocean Health Dashboard</h1>
+      <p style="color:var(--foam);font-size:.88rem">Global ocean health indicators & trends</p>
+    </div>
+    <!-- quick stats -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px">
+      ${[
+        ['🌡️','28.3°C','Avg Sea Temp','↑ 0.3° this decade'],
+        ['🧪','8.06','Ocean pH','↓ from 8.16 in 1990'],
+        ['📈','101mm','Sea Level Rise','Since year 2000'],
+        ['🗑️','12.5M','Plastic Tons/yr','Into the ocean'],
+        ['🧊','13%','Arctic Ice Loss','Per decade'],
+        ['🪸','50%','Coral Lost','Since 1950s'],
+      ].map(([e,v,l,s])=>`
+        <div class="health-stat">
+          <div style="font-size:1.5rem;margin-bottom:4px">${e}</div>
+          <div class="health-val">${v}</div>
+          <div style="font-size:.72rem;color:var(--foam);margin-top:2px">${l}</div>
+          <div style="font-size:.68rem;color:var(--coral);margin-top:2px">${s}</div>
+        </div>
+      `).join('')}
+    </div>
+    <!-- charts -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;font-size:.92rem;margin-bottom:14px">🗑️ Plastic Pollution (Million Tons/Year)</h3>
+        <canvas id="plastic-c" height="200"></canvas>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;font-size:.92rem;margin-bottom:14px">📈 Sea Level Rise (mm since 2000)</h3>
+        <canvas id="sealevel-c" height="200"></canvas>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;font-size:.92rem;margin-bottom:14px">🧪 Ocean pH Level (1990–2024)</h3>
+        <canvas id="ph-c" height="200"></canvas>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3 style="font-weight:600;color:#fff;font-size:.92rem;margin-bottom:14px">🧊 Arctic Sea Ice Extent (million km²)</h3>
+        <canvas id="ice-c" height="200"></canvas>
+      </div>
+    </div>
+  </section>`;
+}
+
+function afterHealth(){
+  const cOpts=(color,fill=true)=>({
+    responsive:true,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:'#90E0EF',font:{size:9}},grid:{color:'rgba(144,224,239,.07)'}},
+      y:{ticks:{color:'#90E0EF',font:{size:9}},grid:{color:'rgba(144,224,239,.07)'}},
+    }
+  });
+
+  const plasticCtx=document.getElementById('plastic-c')?.getContext('2d');
+  if(plasticCtx) STATE.charts.plastic=new Chart(plasticCtx,{type:'bar',data:{
+    labels:['2018','2019','2020','2021','2022','2023','2024'],
+    datasets:[{data:[8.0,9.2,8.5,10.1,11.0,11.8,12.5],backgroundColor:'rgba(0,180,216,.45)',borderColor:'#00B4D8',borderWidth:1,borderRadius:4}]
+  },options:cOpts('#00B4D8')});
+
+  const slCtx=document.getElementById('sealevel-c')?.getContext('2d');
+  if(slCtx) STATE.charts.sl=new Chart(slCtx,{type:'line',data:{
+    labels:['2000','2005','2010','2015','2020','2024'],
+    datasets:[{data:[0,15,32,55,78,101],borderColor:'#90E0EF',backgroundColor:'rgba(144,224,239,.1)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#90E0EF'}]
+  },options:cOpts('#90E0EF')});
+
+  const phCtx=document.getElementById('ph-c')?.getContext('2d');
+  if(phCtx) STATE.charts.ph=new Chart(phCtx,{type:'line',data:{
+    labels:['1990','1995','2000','2005','2010','2015','2020','2024'],
+    datasets:[{data:[8.16,8.14,8.12,8.10,8.09,8.08,8.07,8.06],borderColor:'#FFB703',backgroundColor:'rgba(255,183,3,.1)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#FFB703'}]
+  },options:cOpts('#FFB703')});
+
+  const iceCtx=document.getElementById('ice-c')?.getContext('2d');
+  if(iceCtx) STATE.charts.ice=new Chart(iceCtx,{type:'line',data:{
+    labels:['1980','1990','2000','2010','2015','2020','2024'],
+    datasets:[{data:[7.9,7.2,6.7,5.5,4.6,3.9,3.4],borderColor:'#FF6B6B',backgroundColor:'rgba(255,107,107,.1)',fill:true,tension:.4,pointRadius:4,pointBackgroundColor:'#FF6B6B'}]
+  },options:cOpts('#FF6B6B')});
+}
+
+/* ═══════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════ */
+function renderBadges(){
+  return `
+  <section style="max-width:860px;margin:0 auto;padding:40px 20px 60px">
+    <div style="text-align:center;margin-bottom:28px">
+      <h1 class="heading" style="font-size:2.2rem;color:#fff;margin-bottom:8px">🎖️ Badge Collection</h1>
+      <p style="color:var(--foam);font-size:.88rem">Earn badges by completing ocean literacy challenges</p>
+    </div>
+    <div id="badges-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px"></div>
+  </section>`;
+}
+
+function afterBadges(){
+  const earnedIds=new Set((STATE.user?.badges||[]).map(b=>b.id));
+  document.getElementById('badges-grid').innerHTML=ALL_BADGES.map(b=>`
+    <div class="badge-card ${earnedIds.has(b.id)?'earned':'locked'}">
+      <div style="font-size:3rem;margin-bottom:10px">${b.emoji}</div>
+      <div style="font-weight:700;color:#fff;font-size:.92rem;margin-bottom:5px">${b.name}</div>
+      <div style="font-size:.76rem;color:var(--foam);margin-bottom:10px;line-height:1.5">${b.desc}</div>
+      ${earnedIds.has(b.id)
+        ?'<div style="font-size:.75rem;color:var(--gold);font-weight:600">✅ Earned!</div>'
+        :'<div style="font-size:.75rem;color:rgba(202,240,248,.3)">🔒 Locked</div>'}
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════
+   BADGE POPUP
+═══════════════════════════════════════════ */
+function showBadgePopup(badge){
+  document.getElementById('bp-emoji').textContent=badge.emoji;
+  document.getElementById('bp-name').textContent=badge.name;
+  document.getElementById('bp-desc').textContent=badge.desc;
+  document.getElementById('badge-popup').style.display='flex';
+}
+function closeBP(){
+  document.getElementById('badge-popup').style.display='none';
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════ */
+function closeModal(e){
+  if(!e||e.target===document.getElementById('modal'))
+    document.getElementById('modal').style.display='none';
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════ */
+function toast(msg,type='ok'){
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=(type==='ok'?'✅ ':'❌ ')+msg;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+/* ═══════════════════════════════════════════
+   ACTIVE FILTER STYLE
+═══════════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('active-filter')){
+    e.target.style.background='rgba(0,180,216,.2)';
+  }
+});
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+go('home');
+</script>
+</body>
+</html>
